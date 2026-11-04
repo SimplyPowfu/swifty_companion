@@ -1,2 +1,6 @@
 # swifty-companion
-This project is an introduction to mobile programming. The goal is to create, an application which will allow you to get infos about 42students, using the API.
+This project aims to make you familiar with :
+* mobile programming language (Dart).
+* Any IDE of your choice (Android Studio).
+* Mobile Frameworks (Flutter).
+* 42 API.
