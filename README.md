@@ -5,6 +5,12 @@ This project aims to make you familiar with :
 * Mobile Frameworks (Flutter).
 * 42 API.
 
+###
+Run flutter run -d [platform] --dart-define-from-file=config/dev.json
+- Android platform: android
+- Web platform: web-server
+- Linux platform: linux
+
 ## Getting Started
 
 This project is a starting point for a Flutter application.

@@ -1,0 +1,5 @@
+{
+  "APP_ENV": "development",
+  "42API_URL": "http://localhost:3000",
+  "42API_SECRET": ""
+}
