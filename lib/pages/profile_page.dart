@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../config/app_routes.dart';
 import '../models/user.dart';
 import '../services/api_service.dart';
 import '../widgets/profile/profile_widgets.dart';
@@ -24,6 +25,12 @@ class _ProfilePageState extends State<ProfilePage> {
     debugPrint("🔵 Ricevuto user da cercare: ${widget.userName}");
     final String? searchName = widget.userName.trim().isEmpty ? null : widget.userName.trim();
     _userFuture = ApiService.getUser(searchName);
+    // Sessione scaduta (solo PROD): si torna al login svuotando lo stack
+    _userFuture.then((_) {}, onError: (Object error) {
+      if (error is SessionExpiredException && mounted) {
+        Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+      }
+    });
   }
 
   void _retry() => setState(_loadUser);
@@ -39,7 +46,8 @@ class _ProfilePageState extends State<ProfilePage> {
         child: FutureBuilder<User?>(
           future: _userFuture,
           builder: (context, snapshot) {
-            if (snapshot.connectionState == ConnectionState.waiting) {
+            if (snapshot.connectionState == ConnectionState.waiting ||
+                snapshot.error is SessionExpiredException) {
               return const Center(child: CircularProgressIndicator());
             }
 

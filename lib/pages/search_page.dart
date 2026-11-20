@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:swifty_companion/config/app_config.dart';
 import '../config/app_routes.dart';
+import '../services/api_service.dart';
 
 class SearchPage extends StatefulWidget {
   const SearchPage({super.key});
@@ -49,12 +50,27 @@ class _SearchPageState extends State<SearchPage> {
     }
   }
 
+  Future<void> _handleLogout() async {
+    await ApiService.logout();
+    if (!mounted) return;
+    Navigator.pushNamedAndRemoveUntil(context, AppRoutes.login, (_) => false);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Swifty Companion'),
         centerTitle: true,
+        actions: [
+          // In DEV non c'è login, quindi nemmeno logout
+          if (AppConfig.isProd)
+            IconButton(
+              icon: const Icon(Icons.logout_rounded),
+              tooltip: 'Esci',
+              onPressed: _handleLogout,
+            ),
+        ],
       ),
       body: SafeArea(
         child: Padding(

@@ -4,20 +4,24 @@ import '../config/app_routes.dart';
 import '../pages/search_page.dart';
 import '../pages/login_42_page.dart';
 import '../pages/profile_page.dart';
+import '../services/api_service.dart';
 import '../services/storage_service.dart';
 
 abstract class AppRouter {
   static Future<Widget> getInitialScreen() async {
-    StorageService.expireToken();
     if (AppConfig.isDev) {
       await StorageService.hasValidToken();
       return const SearchPage();
     } else {
-      if (await StorageService.hasValidToken()) {
-        return const SearchPage();
-      } else {
-        return const Login42Page();
+      try {
+        if (await StorageService.hasValidToken()) {
+          return const SearchPage();
+        }
+      } on SessionExpiredException {
+        // Refresh token non più valido: il logout è già stato fatto, si rifà il login.
+        // Gli errori di rete invece arrivano a InitialScreen, che mostra "Riprova".
       }
+      return const Login42Page();
     }
   }
 
