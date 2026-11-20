@@ -1,5 +1,5 @@
 {
   "APP_ENV": "production",
-  "42API_URL": "http://localhost:3000",
-  "42API_SECRET": ""
+  "REDIRECT_URI": "http://localhost:8080/callback",
+  "42API_URL": "https://api.intra.42.fr"
 }

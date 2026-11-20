@@ -1,5 +1,4 @@
 {
   "APP_ENV": "development",
-  "42API_URL": "http://localhost:3000",
-  "42API_SECRET": ""
+  "42API_URL": "https://api.intra.42.fr"
 }

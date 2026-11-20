@@ -1,9 +1,26 @@
-class AppConfig {
-  static const String environment = String.fromEnvironment('APP_ENV');
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
-  static const String apiUrl = String.fromEnvironment('42API_URL');
+abstract class AppConfig {
+  static const String environment = String.fromEnvironment('APP_ENV', defaultValue: 'development');
+  static const String redirectUri = String.fromEnvironment('REDIRECT_URI', defaultValue: 'http://localhost:8080/callback');
+  static const String apiUrl = String.fromEnvironment('42API_URL', defaultValue: 'https://api.intra.42.fr');
 
-  static bool get isDevelopment => environment == 'development';
+  static final String uid = dotenv.env['UID'] ?? '';
+  static final String uidSecret = dotenv.env['UID_SECRET'] ?? '';
 
-  static bool get isProduction => environment == 'production';
+  static bool get isDev => environment == 'development';
+  static bool get isProd => environment == 'production';
+
+  static void validateConfig() {
+    if (environment.isEmpty) {
+      throw Exception('APP_ENV is not configured!');
+    }
+    if (apiUrl.isEmpty) {
+      throw Exception('API_URL is not configured!');
+    }
+    if (uid.isEmpty || uidSecret.isEmpty) {
+      throw Exception('UID is not configured!');
+    }
+  }
 }
+
