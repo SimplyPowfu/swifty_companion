@@ -1,22 +1,22 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:http/http.dart' as http;
 import 'package:swifty_companion/models/user.dart';
 import '../config/app_config.dart';
 import '../services/storage_service.dart';
 
 abstract class ApiService{
-  static Future <void> autenticate() async {
-    final refresh = StorageService.isTokenExpired;
-    final url = Uri.parse('${AppConfig.apiUrl}/oauth/${AppConfig.isProd && !refresh ? 'authorize' : 'token'}');
+  static Future <void> autenticate([String? code]) async {
+    final url = Uri.parse('${AppConfig.apiUrl}/oauth/token');
     try {
       final response = await http.post(
         url,
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: _buildBody(refresh),
+        body: _buildBody(code),
       );
       debugPrint("🔵 [autenticate] response oauth/token ${response.body}. status Code ${response.statusCode}");
 
@@ -39,13 +39,47 @@ abstract class ApiService{
     }
   }
 
-  static Future <void> authorize() async {
-    //implementare login tramite account 42
+  static Future <bool> authorize() async {
+    final url = Uri.https('api.intra.42.fr', '/oauth/authorize', {
+      'client_id': AppConfig.uid,
+      'redirect_uri': AppConfig.redirectUri, 
+      'response_type': 'code',
+      'scope': 'public', 
+    });
+    try {
+      final result = await FlutterWebAuth2.authenticate(
+        url: url.toString(),
+        callbackUrlScheme: AppConfig.callbackUrlScheme,
+        // Per Linux/Windows: browser di sistema + server locale, senza WebKitGTK/WebView2
+        options: const FlutterWebAuth2Options(useWebview: false),
+      );
+      final code = Uri.parse(result).queryParameters['code'];
+      
+      if (code == null || code.isEmpty) {
+        debugPrint('Errore: Nessun codice ricevuto');
+        return false;
+      }
+      await autenticate(code);
+      return true;
+    } catch (e) {
+      debugPrint('Errore durante il login: $e');
+      return false;
+    }
   }
 
-  static Object _buildBody(bool refresh) {
+  static Object _buildBody(String? code) {
+    final refresh = StorageService.isTokenExpired;
     Object body;
-    if (refresh && AppConfig.isProd) {
+    if (code != null && AppConfig.isProd) {
+      body = {
+        'grant_type': 'authorization_code',
+        'client_id': AppConfig.uid,
+        'client_secret': AppConfig.uidSecret,
+        'code': code,
+        'redirect_uri': AppConfig.redirectUri,
+      };
+    }
+    else if (refresh && AppConfig.isProd) {
       body = {
         'grant_type': 'refresh_token',
         'client_id': AppConfig.uid,

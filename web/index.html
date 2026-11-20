@@ -31,6 +31,24 @@
 
   <title>swifty_companion</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Callback OAuth di 42: aperta nel popup di flutter_web_auth_2 su /callback,
+       rimanda l'URL (con il code) all'app e chiude la finestra. -->
+  <script>
+    (function () {
+      if (!window.location.pathname.endsWith('/callback')) return;
+      const message = { 'flutter-web-auth-2': window.location.href };
+      if (window.opener) {
+        window.opener.postMessage(message, window.location.origin);
+        window.close();
+      } else if (window.parent && window.parent !== window) {
+        window.parent.postMessage(message, window.location.origin);
+      } else {
+        localStorage.setItem('flutter-web-auth-2', window.location.href);
+        window.close();
+      }
+    })();
+  </script>
 </head>
 <body>
   <!--

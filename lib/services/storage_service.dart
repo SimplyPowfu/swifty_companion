@@ -54,19 +54,26 @@ abstract class StorageService{
   static Future<bool> hasValidToken() async {
     final String? token = await _storage.read(key: 'access_token');
     final String? expiresString = await _storage.read(key: 'expires_in');
+    final String? refreshString = await _storage.read(key: 'refresh_token');
       
     if (token == null || expiresString == null) {
       if (AppConfig.isDev) {await ApiService.autenticate();}
       else {return false;}
     }
+    if (AppConfig.isProd && refreshString == null) return false;
     _accessToken ??= token;
     _expiresDate ??= DateTime.parse(expiresString!);
+    _refreshToken ??= refreshString;
     if (isTokenExpired) {
       await ApiService.autenticate();
     }
     return true;
   }
   
+  static void expireToken() { //funzione che fa scadere il token e prova il refresh dei token
+    _expiresDate = DateTime(1999);
+  }
+
   static Future<void> logout() async {
     _accessToken = null;
     _refreshToken = null;

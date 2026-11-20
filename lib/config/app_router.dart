@@ -8,7 +8,7 @@ import '../services/storage_service.dart';
 
 abstract class AppRouter {
   static Future<Widget> getInitialScreen() async {
-    StorageService.logout();
+    StorageService.expireToken();
     if (AppConfig.isDev) {
       await StorageService.hasValidToken();
       return const SearchPage();
