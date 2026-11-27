@@ -36,7 +36,6 @@ abstract class ApiService{
           throw Exception('Errore durante il salvataggio dei token nello storage.');
         }
       } else if (_isRefresh(code) && (response.statusCode == 400 || response.statusCode == 401)) {
-        // Refresh token rifiutato da 42 (invalid_grant): la sessione è finita
         await StorageService.logout();
         throw const SessionExpiredException();
       } else {
@@ -124,9 +123,11 @@ abstract class ApiService{
       if (response.statusCode == 200) {
         final Map<String, dynamic> data = jsonDecode(response.body);
         return await _buildUser(data);
+      } else if (response.statusCode == 403) {
+        throw Exception("Access Denied");
       } else if (response.statusCode == 404) {
         throw Exception("User not found");
-      }else {
+      } else {
         throw Exception("API Error");
       }
     } on SocketException {
@@ -140,9 +141,6 @@ abstract class ApiService{
     }
   }
 
-  /// GET autenticata. Su 401 (token rifiutato prima della scadenza, es. revocato)
-  /// rinnova il token e riprova una volta; se viene rifiutato ancora la sessione
-  /// è finita (PROD) o le credenziali dell'app non sono valide (DEV).
   static Future<http.Response> _authorizedGet(Uri url) async {
     var response = await _get(url);
     if (response.statusCode == 401) {
@@ -169,10 +167,8 @@ abstract class ApiService{
     );
   }
 
-  /// Revoca su 42 la sessione corrente e poi cancella i token locali.
-  /// Il logout locale avviene comunque, anche se la revoca fallisce (es. offline).
+
   static Future<void> logout() async {
-    // Revocando il refresh token 42 invalida anche l'access token collegato
     final String? token = StorageService.refreshToken ?? StorageService.accessToken;
     if (AppConfig.isProd && token != null) {
       try {

@@ -1,11 +1,11 @@
 {
-    "name": "swifty_companion",
-    "short_name": "swifty_companion",
+    "name": "Swifty Companion",
+    "short_name": "Swifty",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B0E14",
+    "theme_color": "#425DD4",
+    "description": "Cerca gli studenti 42 e consulta il loro profilo.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

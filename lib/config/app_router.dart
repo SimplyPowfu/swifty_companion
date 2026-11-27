@@ -1,59 +1,66 @@
-import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import '../config/app_config.dart';
 import '../config/app_routes.dart';
-import '../pages/search_page.dart';
 import '../pages/login_42_page.dart';
+import '../pages/not_found_page.dart';
 import '../pages/profile_page.dart';
-import '../services/api_service.dart';
-import '../services/storage_service.dart';
+import '../pages/search_page.dart';
+import '../services/session_service.dart';
 
 abstract class AppRouter {
-  static Future<Widget> getInitialScreen() async {
+  static final GoRouter router = GoRouter(
+    initialLocation: AppRoutes.search,
+    refreshListenable: SessionService.status,
+    redirect: _redirect,
+    errorBuilder: (_, state) => NotFoundPage(location: state.uri.path),
+    routes: [
+      GoRoute(
+        path: AppRoutes.initial,
+        redirect: (_, _) => AppRoutes.search,
+      ),
+      GoRoute(
+        path: AppRoutes.login,
+        builder: (_, _) => const Login42Page(),
+      ),
+      GoRoute(
+        path: AppRoutes.search,
+        builder: (_, _) => const SearchPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.profile,
+        redirect: (_, _) => AppRoutes.myProfile,
+      ),
+      GoRoute(
+        path: '${AppRoutes.profile}/:login',
+        builder: (_, state) => ProfilePage(login: state.pathParameters['login']!),
+      ),
+    ],
+  );
+
+  static String? _redirect(_, GoRouterState state) {
+    if (SessionService.status.value == SessionStatus.unknown) return null;
+
+    final String location = state.uri.path;
+    final bool atLogin = location == AppRoutes.login;
+
     if (AppConfig.isDev) {
-      await StorageService.hasValidToken();
-      return const SearchPage();
-    } else {
-      try {
-        if (await StorageService.hasValidToken()) {
-          return const SearchPage();
-        }
-      } on SessionExpiredException {
-        // Refresh token non più valido: il logout è già stato fatto, si rifà il login.
-        // Gli errori di rete invece arrivano a InitialScreen, che mostra "Riprova".
-      }
-      return const Login42Page();
+      if (atLogin || location == AppRoutes.myProfile) return AppRoutes.search;
+      return null;
     }
-  }
 
-  static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    switch (settings.name) {
-      case AppRoutes.login:
-        return MaterialPageRoute(
-          builder: (_) => const Login42Page(),
-          settings: settings,
-        );
-
-      case AppRoutes.search:
-        return MaterialPageRoute(
-          builder: (_) => const SearchPage(),
-          settings: settings,
-        );
-
-      case AppRoutes.profile:
-        final loginArg = settings.arguments as String?;
-        return MaterialPageRoute(
-          builder: (_) => ProfilePage(userName: loginArg ?? ''),
-          settings: settings,
-        );
-
-      default:
-        return MaterialPageRoute(
-          builder: (_) => Scaffold(
-            body: Center(
-              child: Text('Rotta non trovata: ${settings.name}'),
-            ),
-          ),
-        );
+    if (!SessionService.isAuthenticated) {
+      if (atLogin) return null;
+      final bool keepFrom = location != AppRoutes.initial && location != AppRoutes.search;
+      return Uri(
+        path: AppRoutes.login,
+        queryParameters: keepFrom ? {'from': state.uri.toString()} : null,
+      ).toString();
     }
+
+    if (atLogin) {
+      final String? from = state.uri.queryParameters['from'];
+      return (from != null && from.startsWith('/')) ? from : AppRoutes.search;
+    }
+    return null;
   }
 }

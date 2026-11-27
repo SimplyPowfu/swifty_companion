@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/project.dart';
+import '../../theme/app_colors.dart';
+import '../../theme/app_theme.dart';
 import 'profile_section_card.dart';
 
 /// Elenco dei progetti raggruppati per progetto: ogni gruppo mostra l'ultimo
@@ -137,24 +139,29 @@ class _MarkLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       '$mark',
-      style: TextStyle(
+      style: AppTheme.mono(TextStyle(
         color: color,
         fontSize: 16,
         fontWeight: FontWeight.bold,
-      ),
+      )),
     );
   }
 }
 
 /// Icona, colore ed etichetta che rappresentano lo stato di un tentativo.
 class _ProjectStatus {
-  static const Color _successColor = Color.fromARGB(255, 123, 216, 143);
-
   final IconData icon;
   final Color color;
   final String label;
 
   factory _ProjectStatus(Project project, ColorScheme colorScheme) {
+    if (project.status == 'waiting_for_correction') {
+      return _ProjectStatus._(
+        Icons.pending_rounded,
+        AppColors.warning,
+        _inProgressLabel(project.status),
+      );
+    }
     if (project.status != 'finished') {
       return _ProjectStatus._(
         Icons.hourglass_top_rounded,
@@ -163,7 +170,7 @@ class _ProjectStatus {
       );
     }
     if (project.validated == true) {
-      return const _ProjectStatus._(Icons.check_circle_rounded, _successColor, 'Validato');
+      return const _ProjectStatus._(Icons.check_circle_rounded, AppColors.success, 'Validato');
     }
     if (project.validated == false) {
       return _ProjectStatus._(Icons.cancel_rounded, colorScheme.error, 'Fallito');

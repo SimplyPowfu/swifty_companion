@@ -28,6 +28,10 @@ class UserAvatar extends StatelessWidget {
         shape: BoxShape.circle,
         color: colorScheme.surfaceContainer,
         border: Border.all(color: colorScheme.primary, width: 3),
+        // Alone blu come il logo LED
+        boxShadow: [
+          BoxShadow(color: colorScheme.primary.withValues(alpha: 0.55), blurRadius: 24),
+        ],
       ),
       child: ClipOval(
         child: imageUrl.isEmpty

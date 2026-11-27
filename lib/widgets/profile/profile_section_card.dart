@@ -20,14 +20,8 @@ class ProfileSectionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    // Colori, bordo e raggio arrivano da cardTheme (AppTheme)
     return Card(
-      margin: EdgeInsets.zero,
-      elevation: 0,
-      color: colorScheme.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: colorScheme.outline),
-      ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -72,7 +66,7 @@ class SectionCountLabel extends StatelessWidget {
   }
 }
 
-/// Testo mostrato quando una sezione non ha elementi.
+/// Stato vuoto di una sezione: cartella vuota e testo.
 class SectionEmptyLabel extends StatelessWidget {
   final String text;
 
@@ -80,9 +74,17 @@ class SectionEmptyLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+    final Color color = Theme.of(context).colorScheme.onSurfaceVariant;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          Icon(Icons.folder_open_outlined, size: 56, color: color.withValues(alpha: 0.7)),
+          const SizedBox(height: 8),
+          Text(text, style: TextStyle(color: color), textAlign: TextAlign.center),
+        ],
+      ),
     );
   }
 }

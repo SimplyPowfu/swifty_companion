@@ -21,8 +21,6 @@ abstract class AppConfig {
   static String get redirectUri =>
       _usesLocalRedirect ? _localRedirectUri : '$_mobileCallbackScheme://callback';
 
-  // Web: ignorato dal plugin ma deve essere uno schema valido (es. "http").
-  // Linux/Windows: origin del server locale (http://localhost:{port}).
   static String get callbackUrlScheme {
     if (kIsWeb) return Uri.parse(_localRedirectUri).scheme;
     return _usesLocalRedirect ? Uri.parse(_localRedirectUri).origin : _mobileCallbackScheme;

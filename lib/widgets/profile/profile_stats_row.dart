@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 
 /// Riga di statistiche rapide: wallet e punti correzione.
 class ProfileStatsRow extends StatelessWidget {
@@ -64,9 +65,9 @@ class _StatTile extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: theme.textTheme.titleLarge?.copyWith(
+            style: AppTheme.mono(theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
-            ),
+            )),
           ),
           const SizedBox(height: 2),
           Text(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/app_theme.dart';
 import 'profile_section_card.dart';
 
 /// Livello del cursus con barra di avanzamento verso il livello successivo.
@@ -13,16 +14,19 @@ class LevelCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final int currentLevel = level.floor();
     final double progress = level - currentLevel;
+    final TextStyle labelStyle = AppTheme.mono(
+      theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+    );
 
     return ProfileSectionCard(
       title: 'Livello',
       icon: Icons.trending_up_rounded,
       trailing: Text(
         level.toStringAsFixed(2),
-        style: theme.textTheme.titleMedium?.copyWith(
+        style: AppTheme.mono(theme.textTheme.titleLarge?.copyWith(
           color: colorScheme.secondary,
           fontWeight: FontWeight.bold,
-        ),
+        )),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -31,24 +35,15 @@ class LevelCard extends StatelessWidget {
             value: progress,
             minHeight: 12,
             borderRadius: BorderRadius.circular(6),
-            backgroundColor: colorScheme.surfaceContainerHigh,
+            color: colorScheme.primary,
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Lv. $currentLevel',
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              ),
-              Text(
-                '${(progress * 100).round()}%',
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              ),
-              Text(
-                'Lv. ${currentLevel + 1}',
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              ),
+              Text('Lv. $currentLevel', style: labelStyle),
+              Text('${(progress * 100).round()}%', style: labelStyle),
+              Text('Lv. ${currentLevel + 1}', style: labelStyle),
             ],
           ),
         ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/user.dart';
+import '../../theme/app_theme.dart';
 import 'user_avatar.dart';
 
 /// Intestazione del profilo: avatar, nome completo, login e badge.
@@ -27,9 +28,9 @@ class ProfileHeader extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           '@${user.login}',
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: colorScheme.onSurfaceVariant,
-          ),
+          style: AppTheme.mono(theme.textTheme.titleSmall?.copyWith(
+            color: colorScheme.secondary,
+          )),
         ),
         const SizedBox(height: 12),
         Wrap(

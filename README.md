@@ -24,3 +24,8 @@ A few resources to get you started if this is your first Flutter project:
 For help getting started with Flutter development, view the
 [online documentation](https://docs.flutter.dev/), which offers tutorials,
 samples, guidance on mobile development, and a full API reference.
+
+Senza #, ricaricare /profile/marvin chiede quel path al server. Il server deve quindi rispondere con index.html a qualsiasi path che non sia un file:
+- flutter run lo fa già;
+- python -m http.server no: darebbe 404 del server;
+- hosting: Firebase, Netlify, nginx, ecc. hanno tutti un'opzione per questo ("SPA fallback" o try_files ... /index.html).

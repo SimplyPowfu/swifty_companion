@@ -1,15 +1,23 @@
 import 'package:flutter/material.dart';
-import '../config/app_router.dart';
+import '../services/session_service.dart';
+import '../widgets/common/app_background.dart';
+import '../widgets/common/app_logo.dart';
+import '../widgets/common/centered_form.dart';
 
+/// Verifica la sessione all'avvio e intanto copre l'app con il caricamento
+/// (o con l'errore di connessione). Poi mostra [child], cioè la pagina
+/// scelta dal router in base all'URL.
 class InitialScreen extends StatefulWidget {
-  const InitialScreen({super.key});
+  final Widget child;
+
+  const InitialScreen({required this.child, super.key});
 
   @override
   State<InitialScreen> createState() => _InitialScreenState();
 }
 
 class _InitialScreenState extends State<InitialScreen> {
-  late Future<Widget> _initialScreenFuture;
+  late Future<void> _sessionFuture;
 
   @override
   void initState() {
@@ -19,61 +27,30 @@ class _InitialScreenState extends State<InitialScreen> {
 
   void _startInit() {
     setState(() {
-      _initialScreenFuture = AppRouter.getInitialScreen();
+      _sessionFuture = SessionService.check();
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    return FutureBuilder<Widget>(
-      future: _initialScreenFuture,
+    return FutureBuilder<void>(
+      future: _sessionFuture,
       builder: (context, snapshot) {
-        // Stato di Caricamento
+        // Stato di Caricamento: stesso logo dello splash nativo
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
-          );
-        }
-
-        // Gestione Errore (Blocca la navigazione e mostra l'avviso)
-        if (snapshot.hasError) {
-          return Scaffold(
-            body: SafeArea(
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
+          return const AppBackground(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: Center(
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.wifi_off_rounded,
-                      size: 80,
-                      color: Colors.redAccent,
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Connessione fallita',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      '${snapshot.error}'.replaceAll('Exception: ', ''),
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 32),
-                    ElevatedButton.icon(
-                      onPressed: _startInit,
-                      icon: const Icon(Icons.refresh),
-                      label: const Text('Riprova Connessione'),
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                      ),
+                    AppLogo(width: 150),
+                    SizedBox(height: 48),
+                    SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(strokeWidth: 3),
                     ),
                   ],
                 ),
@@ -82,8 +59,49 @@ class _InitialScreenState extends State<InitialScreen> {
           );
         }
 
-        // Successo: Ritorna la pagina (SearchPage)
-        return snapshot.data ?? const Scaffold(body: SizedBox.shrink());
+        // Gestione Errore (Blocca la navigazione e mostra l'avviso)
+        if (snapshot.hasError) {
+          final colorScheme = Theme.of(context).colorScheme;
+          return AppBackground(
+            child: Scaffold(
+              backgroundColor: Colors.transparent,
+              body: SafeArea(
+                child: CenteredForm(
+                  children: [
+                    Icon(
+                      Icons.wifi_off_rounded,
+                      size: 80,
+                      color: colorScheme.error,
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Connessione fallita',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${snapshot.error}'.replaceAll('Exception: ', ''),
+                      style: TextStyle(color: colorScheme.onSurfaceVariant),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 32),
+                    ElevatedButton.icon(
+                      onPressed: _startInit,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Riprova Connessione'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+
+        // Successo: la pagina del router
+        return widget.child;
       },
     );
   }

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../config/app_config.dart';
 import '../services/api_service.dart';
+import '../services/session_service.dart';
 
 abstract class StorageService{
   static final FlutterSecureStorage _storage = const FlutterSecureStorage();
@@ -21,7 +22,6 @@ abstract class StorageService{
   static Future<bool> saveTokens(Map<String, dynamic> data) async {
     try {
       if (AppConfig.isProd) {
-        // Se 42 non ruota il refresh token si continua a usare quello attuale
         final String? newRefreshToken = data['refresh_token'] as String?;
         if (newRefreshToken != null) _refreshToken = newRefreshToken;
         if (_refreshToken == null) {
@@ -74,9 +74,6 @@ abstract class StorageService{
     return true;
   }
 
-  /// Rinnova l'access token (refresh in PROD, client_credentials in DEV).
-  /// Le chiamate concorrenti attendono lo stesso rinnovo: con la rotazione
-  /// del refresh token due refresh in parallelo si invaliderebbero a vicenda.
   static Future<void> renewToken() {
     return _renewing ??= ApiService.autenticate().whenComplete(() => _renewing = null);
   }
@@ -103,7 +100,7 @@ abstract class StorageService{
     _accessToken = null;
     _refreshToken = null;
     _expiresDate = null;
-
+    SessionService.signedOut();
     try {
       await _storage.deleteAll();
       debugPrint("🔵 Logout effettuato: Tutti i token rimossi.");

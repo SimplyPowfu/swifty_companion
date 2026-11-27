@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
-import '../config/app_routes.dart';
 import '../services/api_service.dart';
+import '../services/session_service.dart';
+import '../widgets/common/app_background.dart';
+import '../widgets/common/app_logo.dart';
+import '../widgets/common/centered_form.dart';
+import '../widgets/common/error_banner.dart';
 
 class Login42Page extends StatefulWidget {
   const Login42Page({super.key});
@@ -23,7 +27,8 @@ class _Login42PageState extends State<Login42Page> {
 
     if (!mounted) return;
     if (isLogged) {
-      Navigator.pushReplacementNamed(context, AppRoutes.search);
+      // Il router porta alla pagina richiesta prima del login (?from=) o alla ricerca
+      SessionService.signedIn();
     } else {
       setState(() {
         _isLoading = false;
@@ -34,44 +39,29 @@ class _Login42PageState extends State<Login42Page> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final colorScheme = Theme.of(context).colorScheme;
 
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return AppBackground(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: SafeArea(
+          child: CenteredForm(
             children: [
-              // Icona e Header
-              Icon(
-                Icons.school_rounded,
-                size: 80,
-                color: colorScheme.secondary,
-              ),
-              const SizedBox(height: 16),
-              Text(
-                'Swifty Companion',
-                style: theme.textTheme.headlineSmall,
-                textAlign: TextAlign.center,
-              ),
+              // Logo LED e scritta
+              const Center(child: AppLogo(width: 160)),
+              const SizedBox(height: 32),
+              const AppWordmark(),
               const SizedBox(height: 8),
               Text(
                 'Accedi con il tuo account 42 per continuare',
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
                 textAlign: TextAlign.center,
               ),
-              const SizedBox(height: 32),
+              const SizedBox(height: 40),
 
               // Feedback Errore
               if (_errorMessage != null) ...[
-                Text(
-                  _errorMessage!,
-                  style: TextStyle(color: colorScheme.error),
-                  textAlign: TextAlign.center,
-                ),
+                ErrorBanner(message: _errorMessage!),
                 const SizedBox(height: 16),
               ],
 
@@ -82,13 +72,10 @@ class _Login42PageState extends State<Login42Page> {
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                       )
                     : const Icon(Icons.login_rounded),
                 label: const Text('Accedi con 42'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                ),
               ),
             ],
           ),
