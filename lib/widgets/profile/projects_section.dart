@@ -85,9 +85,9 @@ class ProjectTile extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (latest.finalMark != null) _MarkLabel(mark: latest.finalMark!, color: status.color),
           const SizedBox(width: 4),
           Icon(Icons.expand_more_rounded, color: colorScheme.onSurfaceVariant),
+          if (latest.finalMark != null) _MarkLabel(mark: latest.finalMark!, color: status.color),
         ],
       ),
       children: [
