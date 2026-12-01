@@ -115,3 +115,13 @@ dart run flutter_native_splash:create
 - [flutter_dotenv](https://pub.dev/packages/flutter_dotenv) – loading the `.env` file
 - [fl_chart](https://pub.dev/packages/fl_chart) – skills chart
 - [Flutter – URL strategies on the web](https://docs.flutter.dev/ui/navigation/url-strategies)
+
+### Use of AI
+
+AI (Claude) was used as a support tool, not to generate the project as a whole:
+
+- **Learning and explanations**: understanding the OpenGL pipeline (VAO/VBO/EBO, shaders, uniforms) and the math behind the model, view and perspective matrices.
+- **Debugging**: setting up the OpenGL context with Qt and software rendering on the 42 machines (`shell.nix`).
+- **Documentation**: drafting and structuring this README.
+
+All the code was reviewed, understood and adapted by the author.
