@@ -118,10 +118,11 @@ dart run flutter_native_splash:create
 
 ### Use of AI
 
-AI (Claude) was used as a support tool, not to generate the project as a whole:
+AI (Claude) was used as a learning and support tool throughout the development of the project, not to generate the project or its code:
 
-- **Learning and explanations**: understanding the OpenGL pipeline (VAO/VBO/EBO, shaders, uniforms) and the math behind the model, view and perspective matrices.
-- **Debugging**: setting up the OpenGL context with Qt and software rendering on the 42 machines (`shell.nix`).
-- **Documentation**: drafting and structuring this README.
+- **Understanding and explanations**: understanding Flutter and Dart concepts, widget composition, state management, navigation, and cross-platform development.
+- **API concepts**: understanding the 42 API, REST architecture, OAuth2 authentication flows, access and refresh tokens, and secure token storage.
+- **Technical concepts**: understanding how Flutter packages and plugins work, including `go_router`, `flutter_secure_storage`, `flutter_web_auth_2`, and `fl_chart`.
+- **Documentation**: assistance in understanding documentation and clarifying technical concepts related to the technologies used.
 
-All the code was reviewed, understood and adapted by the author.
+All implementation decisions and code were made, written, reviewed and understood by the author.
